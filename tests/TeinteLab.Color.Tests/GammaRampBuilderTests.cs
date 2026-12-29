@@ -216,6 +216,42 @@ public sealed class GammaRampBuilderTests
         AssertMonotonicRamp(GammaRampBuilder.BuildRelative(dark, bright));
     }
 
+    [Fact]
+    public void ComposingWithoutAPreviewKeepsTheCalibration()
+    {
+        var calibration = Calibration();
+
+        Assert.Equal(calibration, GammaRampBuilder.Compose(GammaRampBuilder.BuildIdentity(), calibration));
+    }
+
+    [Theory]
+    [MemberData(nameof(Looks))]
+    public void ComposingAppliesThePreviewThenTheCalibration(AdjustmentSettings settings)
+    {
+        var preview = GammaRampBuilder.Build(settings);
+        var calibration = Calibration();
+        var ramp = GammaRampBuilder.Compose(preview, calibration);
+
+        AssertMonotonicRamp(ramp);
+        for (var i = 0; i < ramp.Length; i++)
+        {
+            var expected = ReadRamp(calibration, i / GammaRampBuilder.EntriesPerChannel, preview[i] / 65535.0);
+            Assert.InRange(ramp[i], expected - 1.0, expected + 1.0);
+        }
+
+        Assert.Equal(preview, GammaRampBuilder.Compose(preview, GammaRampBuilder.BuildIdentity()));
+    }
+
+    /// <summary>A typical calibration: a different curve and white level per channel.</summary>
+    private static ushort[] Calibration() => Enumerable.Range(0, GammaRampBuilder.TotalEntries)
+        .Select(index =>
+        {
+            var channel = index / GammaRampBuilder.EntriesPerChannel;
+            var level = (index % GammaRampBuilder.EntriesPerChannel) / 255.0;
+            return (ushort)(65535.0 * (1.0 - (0.05 * channel)) * Math.Pow(level, 1.0 + (0.1 * channel)));
+        })
+        .ToArray();
+
     /// <summary>Documented MHC2 order: matrix in linear light, sRGB encoding, tone curve.</summary>
     private static double[] IccGrey(AdjustmentSettings settings, double encoded)
     {

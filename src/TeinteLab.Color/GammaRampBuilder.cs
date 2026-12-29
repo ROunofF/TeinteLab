@@ -105,6 +105,35 @@ public static class GammaRampBuilder
     }
 
     /// <summary>
+    /// Builds the ramp equivalent to <paramref name="preview"/> followed by
+    /// <paramref name="calibration"/>, the ramp the monitor already had. An
+    /// identity preview gives the calibration back unchanged.
+    /// </summary>
+    public static ushort[] Compose(ushort[] preview, ushort[] calibration)
+    {
+        ArgumentNullException.ThrowIfNull(preview);
+        ArgumentNullException.ThrowIfNull(calibration);
+
+        var ramp = new ushort[TotalEntries];
+        for (var channel = 0; channel < 3; channel++)
+        {
+            var offset = channel * EntriesPerChannel;
+            var curve = new double[EntriesPerChannel];
+            for (var i = 0; i < EntriesPerChannel; i++)
+            {
+                curve[i] = calibration[offset + i] / 65535.0;
+            }
+
+            for (var i = 0; i < EntriesPerChannel; i++)
+            {
+                ramp[offset + i] = ToRampValue(Sample(curve, preview[offset + i] / 65535.0));
+            }
+        }
+
+        return ramp;
+    }
+
+    /// <summary>
     /// Response of each channel to a grey input, as non-decreasing encoded LUTs.
     /// </summary>
     private static double[][] BuildGreyResponses(AdjustmentSettings settings)

@@ -691,6 +691,12 @@ public sealed partial class MainWindow : Window
             _displays.Clear();
             _displays.AddRange(displays);
 
+            // Clears a live preview left by a session that was killed.
+            foreach (var display in displays)
+            {
+                ResetLiveAdjustments(display.GdiDeviceName);
+            }
+
             DisplayCombo.Items.Clear();
             for (var i = 0; i < _displays.Count; i++)
             {
@@ -775,8 +781,8 @@ public sealed partial class MainWindow : Window
             return;
         }
 
-        // The gamma ramp is per-monitor session state: leave the previous display
-        // neutral when the user switches screens.
+        // The gamma ramp is per-monitor session state: end the preview on the
+        // previous display when the user switches screens.
         if (_selectedDisplay is not null && !ReferenceEquals(_selectedDisplay, display))
         {
             CancelPendingLiveUpdate();
@@ -1950,7 +1956,10 @@ public sealed partial class MainWindow : Window
         ResetLiveAdjustments(gdiDeviceName);
     }
 
-    /// <summary>Restores the identity ramp on one monitor (best effort).</summary>
+    /// <summary>
+    /// Ends the live preview on one monitor (best effort). The ramp it had
+    /// before, such as a calibration, comes back.
+    /// </summary>
     private static void ResetLiveAdjustments(string? gdiDeviceName)
     {
         if (string.IsNullOrWhiteSpace(gdiDeviceName))
@@ -1960,7 +1969,7 @@ public sealed partial class MainWindow : Window
 
         try
         {
-            GammaRampService.ApplyNeutral(gdiDeviceName);
+            GammaRampService.EndPreview(gdiDeviceName);
         }
         catch
         {

@@ -49,4 +49,8 @@ internal static class User32Native
     [DllImport("gdi32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static extern bool SetDeviceGammaRamp(IntPtr hdc, IntPtr ramp);
+
+    [DllImport("gdi32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static extern bool GetDeviceGammaRamp(IntPtr hdc, IntPtr ramp);
 }
