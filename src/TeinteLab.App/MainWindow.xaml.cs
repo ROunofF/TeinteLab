@@ -1609,12 +1609,12 @@ public sealed partial class MainWindow : Window
 
             // The WCS association APIs expect the profile's file name, including
             // its extension; omitting it fails with ERROR_FILE_NOT_FOUND.
-            var path = Path.Combine(_profileStore.ProfileDirectory, profileName);
+            // The saved copy is only replaced once Windows has the new profile:
+            // refusing the administrator prompt must not leave the ICC file
+            // and the saved settings out of step.
+            using var staged = new StagedProfile(profileName, IccProfileBuilder.Build(spec));
 
-            Directory.CreateDirectory(_profileStore.ProfileDirectory);
-            File.WriteAllBytes(path, IccProfileBuilder.Build(spec));
-
-            var validation = ColorProfileValidator.ValidateFile(path);
+            var validation = ColorProfileValidator.ValidateFile(staged.FilePath);
             if (!validation.ManagedValid || !validation.WindowsValid)
             {
                 var detail = validation.ManagedErrors.Count > 0
@@ -1630,17 +1630,18 @@ public sealed partial class MainWindow : Window
             // elevated process; per-user associations work unelevated.
             if (scope == ProfileScope.SystemWide && !IsElevated())
             {
-                if (!await ApplyProfileElevatedAsync(path))
+                if (!await ApplyProfileElevatedAsync(staged.FilePath))
                 {
                     return;
                 }
             }
             else
             {
-                _profileService.InstallProfile(path);
+                _profileService.InstallProfile(staged.FilePath);
                 _safetyService.ApplyProfile(_selectedDisplay, profileName, scope);
             }
 
+            staged.CommitTo(_profileStore.ProfileDirectory);
             target.Settings = clamped;
             var saved = _profileStore.Save(_selectedDisplay, target);
             _currentProfileKey = saved.Key;
