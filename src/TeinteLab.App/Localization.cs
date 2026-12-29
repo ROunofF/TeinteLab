@@ -129,6 +129,11 @@ public static class Loc
             ["StatusProfileLoaded"] =
                 ("Profil « {0} » chargé — cliquez sur Activer pour l'associer à l'écran",
                  "Profile \"{0}\" loaded — click Activate to associate it with the display"),
+            ["StatusHdrNoEffect"] =
+                ("HDR activé : les profils n'ont aucun effet", "HDR is on: profiles have no effect"),
+            ["StatusActivatedHdr"] =
+                ("Profil « {0} » activé, mais HDR est activé sur {1} : il ne sera visible qu'en désactivant HDR.",
+                 "Profile \"{0}\" activated, but HDR is on for {1}: it will only show once HDR is off."),
             ["StatusActivated"] =
                 ("Profil « {0} » activé sur {1}",
                  "Profile \"{0}\" activated on {1}"),
@@ -166,6 +171,9 @@ public static class Loc
                  "Profile \"{0}\" already exists with the same settings: nothing to save."),
             ["StatusInvalidProfile"] =
                 ("Profil invalide, installation annulée : {0}", "Invalid profile, installation cancelled: {0}"),
+            ["StatusSavedHdr"] =
+                ("Profil « {0} » enregistré, mais HDR est activé sur {1} : il ne sera visible qu'en désactivant HDR.",
+                 "Profile \"{0}\" saved, but HDR is on for {1}: it will only show once HDR is off."),
             ["StatusSaved"] =
                 ("Profil « {0} » enregistré et appliqué sur {1}",
                  "Profile \"{0}\" saved and applied to {1}"),

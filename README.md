@@ -138,6 +138,8 @@ dotnet test tests\TeinteLab.Windows.Tests\TeinteLab.Windows.Tests.csproj -c Rele
   applied: there is no "active filter" layer (overlay / shader) yet. Only
   profile-layer adjustments (light, color, levels, gains) are written to the
   ICC and applied live.
+- **HDR is not supported**: Windows ignores the profile while HDR is on. The
+  app says so; the profile shows again once HDR is off.
 - **Live preview on the physical display** depends on the driver. A driver
   may refuse the gamma ramp (for example in HDR mode) or ignore system
   adjustments (NVIDIA "Reference" mode); the in-app preview and application

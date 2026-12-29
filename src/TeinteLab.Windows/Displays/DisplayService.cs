@@ -160,12 +160,33 @@ public sealed class DisplayService
 
         var advancedColorSupported = false;
         var advancedColorEnabled = false;
+        var hdrActive = false;
         var bitsPerChannel = 0u;
         if (DisplayConfigNative.DisplayConfigGetDeviceInfo(ref advancedColor) == DisplayConfigNative.ErrorSuccess)
         {
             advancedColorSupported = (advancedColor.Value & 0x1) != 0;
             advancedColorEnabled = (advancedColor.Value & 0x2) != 0;
             bitsPerChannel = advancedColor.BitsPerColorChannel;
+
+            // Before Windows 11 24H2 the only hint is that wide colour (bit 2)
+            // is enforced when advanced colour is used without HDR.
+            hdrActive = advancedColorEnabled && (advancedColor.Value & 0x4) == 0;
+        }
+
+        var advancedColor2 = new DisplayConfigAdvancedColorInfo2
+        {
+            Header = new DisplayConfigDeviceInfoHeader
+            {
+                Type = DisplayConfigNative.GetAdvancedColorInfo2,
+                Size = (uint)sizeof(DisplayConfigAdvancedColorInfo2),
+                AdapterId = path.TargetInfo.AdapterId,
+                Id = path.TargetInfo.Id,
+            },
+        };
+
+        if (DisplayConfigNative.DisplayConfigGetDeviceInfo(ref advancedColor2) == DisplayConfigNative.ErrorSuccess)
+        {
+            hdrActive = advancedColor2.ActiveColorMode == DisplayConfigNative.AdvancedColorModeHdr;
         }
 
         var sdrWhiteLevel = new DisplayConfigSdrWhiteLevel
@@ -199,6 +220,7 @@ public sealed class DisplayService
             TargetId = path.TargetInfo.Id,
             AdvancedColorSupported = advancedColorSupported,
             AdvancedColorEnabled = advancedColorEnabled,
+            HdrActive = hdrActive,
             BitsPerColorChannel = bitsPerChannel,
             SdrWhiteLevelNits = sdrNits,
         };

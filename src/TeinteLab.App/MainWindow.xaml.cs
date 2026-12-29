@@ -716,11 +716,28 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    /// <summary>
+    /// Reads the current HDR state: it can be toggled (Win+Alt+B) while the
+    /// app is open.
+    /// </summary>
+    private bool IsHdrActive(DisplayInfo display)
+    {
+        try
+        {
+            return _displayService.EnumerateDisplays()
+                .FirstOrDefault(candidate => candidate.Id == display.Id)?.HdrActive ?? display.HdrActive;
+        }
+        catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
+        {
+            return display.HdrActive;
+        }
+    }
+
     private void UpdateStatus(DisplayInfo display, string? activeIccFileName = null)
     {
         var parts = new List<string>
         {
-            display.AdvancedColorEnabled ? "HDR" : "SDR",
+            IsHdrActive(display) ? Loc.Get("StatusHdrNoEffect") : "SDR",
         };
 
         var scope = _profileService.GetUserScope(display.Id);
@@ -1010,7 +1027,10 @@ public sealed partial class MainWindow : Window
 
             var activeIcc = GetActiveIcc(_selectedDisplay);
             UpdateProfileCombo(activeIcc);
-            ShowStatus(Loc.Get("StatusActivated", profile.Name, _selectedDisplay.FriendlyName));
+            ShowStatus(Loc.Get(
+                IsHdrActive(_selectedDisplay) ? "StatusActivatedHdr" : "StatusActivated",
+                profile.Name,
+                _selectedDisplay.FriendlyName));
         }
         catch (Win32Exception)
         {
@@ -1653,9 +1673,11 @@ public sealed partial class MainWindow : Window
 
             RefreshProfiles(GetActiveIcc(_selectedDisplay));
 
-            ShowStatus(overwritingExisting
-                ? Loc.Get("StatusOverwritten", saved.Name, _selectedDisplay.FriendlyName)
-                : Loc.Get("StatusSaved", saved.Name, _selectedDisplay.FriendlyName));
+            var savedStatus = overwritingExisting ? "StatusOverwritten" : "StatusSaved";
+            ShowStatus(Loc.Get(
+                IsHdrActive(_selectedDisplay) ? "StatusSavedHdr" : savedStatus,
+                saved.Name,
+                _selectedDisplay.FriendlyName));
         }
         catch (Win32Exception)
         {

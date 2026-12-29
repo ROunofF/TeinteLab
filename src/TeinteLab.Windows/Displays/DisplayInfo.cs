@@ -22,7 +22,14 @@ public sealed record DisplayInfo
 
     public bool AdvancedColorSupported { get; init; }
 
+    /// <summary>True in HDR, and in SDR with automatic colour management.</summary>
     public bool AdvancedColorEnabled { get; init; }
+
+    /// <summary>
+    /// True in HDR only. Windows then ignores profiles associated for SDR,
+    /// which are the ones TeinteLab writes.
+    /// </summary>
+    public bool HdrActive { get; init; }
 
     public uint BitsPerColorChannel { get; init; }
 

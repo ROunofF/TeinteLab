@@ -17,6 +17,10 @@ internal static partial class DisplayConfigNative
     internal const uint GetTargetName = 2;
     internal const uint GetAdvancedColorInfo = 9;
     internal const uint GetSdrWhiteLevel = 11;
+    internal const uint GetAdvancedColorInfo2 = 15;
+
+    /// <summary>DISPLAYCONFIG_ADVANCED_COLOR_MODE_HDR.</summary>
+    internal const uint AdvancedColorModeHdr = 2;
 
     [LibraryImport("user32.dll")]
     internal static partial int GetDisplayConfigBufferSizes(
@@ -41,6 +45,9 @@ internal static partial class DisplayConfigNative
 
     [LibraryImport("user32.dll", EntryPoint = "DisplayConfigGetDeviceInfo")]
     internal static partial int DisplayConfigGetDeviceInfo(ref DisplayConfigAdvancedColorInfo deviceInfo);
+
+    [LibraryImport("user32.dll", EntryPoint = "DisplayConfigGetDeviceInfo")]
+    internal static partial int DisplayConfigGetDeviceInfo(ref DisplayConfigAdvancedColorInfo2 deviceInfo);
 
     [LibraryImport("user32.dll", EntryPoint = "DisplayConfigGetDeviceInfo")]
     internal static partial int DisplayConfigGetDeviceInfo(ref DisplayConfigSdrWhiteLevel deviceInfo);
@@ -136,6 +143,19 @@ internal struct DisplayConfigAdvancedColorInfo
 
     public uint ColorEncoding;
     public uint BitsPerColorChannel;
+}
+
+/// <summary>Windows 11 24H2 and later: tells HDR apart from wide colour in SDR.</summary>
+[StructLayout(LayoutKind.Sequential)]
+internal struct DisplayConfigAdvancedColorInfo2
+{
+    public DisplayConfigDeviceInfoHeader Header;
+    public uint Value;
+    public uint ColorEncoding;
+    public uint BitsPerColorChannel;
+
+    /// <summary>0: SDR, 1: wide colour gamut, 2: HDR.</summary>
+    public uint ActiveColorMode;
 }
 
 [StructLayout(LayoutKind.Sequential)]
