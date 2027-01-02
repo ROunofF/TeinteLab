@@ -125,4 +125,25 @@ public sealed class AdjustmentSettingsTests
         Assert.Equal(new ColorRangeAdjustment(5.0, 10.0, 20.0), settings.ColorRanges[0]);
         Assert.True(settings.ColorRanges[7].IsNeutral);
     }
+
+    [Fact]
+    public void CountsEverySettingMovedAwayFromNeutral()
+    {
+        Assert.Equal(0, AdjustmentSettings.Neutral.NonNeutralCount);
+
+        var ranges = AdjustmentSettings.Neutral.ColorRanges.ToArray();
+        ranges[2] = ranges[2] with { Saturation = 0.5 };
+        var settings = new AdjustmentSettings
+        {
+            Brightness = 0.2,
+            TemperatureKelvin = 5000.0,
+            GainB = 0.9,
+            Vibrance = 10.0,
+            ColorRanges = ranges,
+        };
+
+        Assert.Equal(5, settings.NonNeutralCount);
+        Assert.False(settings.IsProfileNeutral);
+        Assert.False(settings.IsFilterNeutral);
+    }
 }

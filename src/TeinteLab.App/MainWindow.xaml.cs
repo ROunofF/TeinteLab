@@ -1449,7 +1449,7 @@ public sealed partial class MainWindow : Window
 
         content.Children.Add(new TextBlock
         {
-            Text = Loc.Get("DialogNonNeutral", GetNonNeutralCount(clamped)),
+            Text = Loc.Get("DialogNonNeutral", clamped.NonNeutralCount),
         });
         content.Children.Add(new TextBlock
         {
@@ -1790,22 +1790,6 @@ public sealed partial class MainWindow : Window
         using var identity = System.Security.Principal.WindowsIdentity.GetCurrent();
         return new System.Security.Principal.WindowsPrincipal(identity)
             .IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator);
-    }
-
-    private static int GetNonNeutralCount(AdjustmentSettings settings)
-    {
-        var count = 0;
-        if (!settings.IsProfileNeutral)
-        {
-            count++;
-        }
-
-        if (!settings.IsFilterNeutral)
-        {
-            count++;
-        }
-
-        return count;
     }
 
     // ----- Live gamma-ramp preview -----

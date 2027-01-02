@@ -37,27 +37,14 @@ public sealed record AdjustmentSettings
         CreateNeutralColorRanges();
 
     /// <summary>True when the profile layer would produce an identity transform.</summary>
-    public bool IsProfileNeutral =>
-        IsNear(Brightness, 0.0)
-        && IsNear(Contrast, 0.0)
-        && IsNear(Shadows, 0.0)
-        && IsNear(Highlights, 0.0)
-        && IsNear(BlackLevel, 0.0)
-        && IsNear(WhiteLevel, 1.0)
-        && IsNear(Gamma, 2.2)
-        && IsNear(TemperatureKelvin, 6500.0)
-        && IsNear(Tint, 0.0)
-        && IsNear(GainR, 1.0)
-        && IsNear(GainG, 1.0)
-        && IsNear(GainB, 1.0)
-        && IsNear(Saturation, 1.0)
-        && IsNear(HueRotationDegrees, 0.0);
+    public bool IsProfileNeutral => NeutralProfileValues.All(neutral => neutral);
 
     /// <summary>True when the live filter would produce no visible change.</summary>
-    public bool IsFilterNeutral =>
-        IsNear(Vibrance, 0.0)
-        && IsNear(Sharpness, 0.0)
-        && ColorRanges.All(range => range.IsNeutral);
+    public bool IsFilterNeutral => NeutralFilterValues.All(neutral => neutral);
+
+    /// <summary>Number of settings moved away from neutral; each hue range counts as one.</summary>
+    public int NonNeutralCount =>
+        NeutralProfileValues.Concat(NeutralFilterValues).Count(neutral => !neutral);
 
     /// <summary>True when no layer would change the image.</summary>
     public bool IsFullyNeutral => IsProfileNeutral && IsFilterNeutral;
@@ -95,6 +82,31 @@ public sealed record AdjustmentSettings
             ColorRanges = ranges,
         };
     }
+
+    private bool[] NeutralProfileValues =>
+    [
+        IsNear(Brightness, 0.0),
+        IsNear(Contrast, 0.0),
+        IsNear(Shadows, 0.0),
+        IsNear(Highlights, 0.0),
+        IsNear(BlackLevel, 0.0),
+        IsNear(WhiteLevel, 1.0),
+        IsNear(Gamma, 2.2),
+        IsNear(TemperatureKelvin, 6500.0),
+        IsNear(Tint, 0.0),
+        IsNear(GainR, 1.0),
+        IsNear(GainG, 1.0),
+        IsNear(GainB, 1.0),
+        IsNear(Saturation, 1.0),
+        IsNear(HueRotationDegrees, 0.0),
+    ];
+
+    private bool[] NeutralFilterValues =>
+    [
+        IsNear(Vibrance, 0.0),
+        IsNear(Sharpness, 0.0),
+        .. ColorRanges.Select(range => range.IsNeutral),
+    ];
 
     private static ColorRangeAdjustment[] CreateNeutralColorRanges()
     {
