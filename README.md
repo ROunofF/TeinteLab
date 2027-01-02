@@ -2,7 +2,7 @@
 
 A tool for creating and managing ICC color-correction profiles for Windows 11.
 
-Adjust your display's color in real time and easily create custom ICC profiles to suit your preferences. Each profile is generated from your adjustments and can be associated with a specific game or application.
+Adjust your display's color in real time and easily create custom ICC profiles to suit your preferences. Each profile is generated from your adjustments and applies to the whole display you choose.
 
 Some games are too dark, poorly optimized, or deliver a disappointing visual experience? Take control of your visual experience! Adjust colors, brightness, contrast, and overall rendering, then save your settings as Windows ICC profiles.
 
@@ -10,7 +10,7 @@ Simple, fast and intuitive:
 
 - Create different ICC color-correction profiles.
 - Adjust the color rendering in real time.
-- Generate and save an ICC profile for each game or application.
+- Save an ICC profile for each game or application, and activate the one you want before you play.
 - Find your custom settings easily.
 - Switch from one ICC profile to another in just 2 clicks.
 - A display that reflects you. One ICC profile for every experience.
